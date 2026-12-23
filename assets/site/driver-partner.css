@@ -1,0 +1,227 @@
+/* Driver Partner page. Shared header, type, and colour live in site.css. */
+
+.drv-wrap {
+  width: min(var(--site-container), 100%);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.drv-kicker {
+  margin: 0 0 8px;
+  color: var(--site-blue);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.drv-hero {
+  padding-block: 28px 8px;
+}
+
+.drv-hero h1,
+.drv-section h2,
+.drv-fleet h2,
+.drv-support h2 {
+  margin: 0;
+  color: var(--site-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.drv-hero h1 {
+  max-width: 14em;
+  font-size: clamp(32px, 4vw, 52px);
+}
+
+.drv-lede,
+.drv-intro,
+.drv-benefits p,
+.drv-steps p,
+.drv-earn p,
+.drv-fleet p {
+  margin: 12px 0 0;
+  max-width: 48ch;
+  color: var(--site-body);
+}
+
+.drv-hero .site-actions {
+  margin-top: 20px;
+}
+
+.drv-textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--site-heading);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.drv-textlink:hover {
+  color: var(--site-blue);
+}
+
+.drv-section {
+  padding-block: 28px;
+}
+
+.drv-section h2,
+.drv-fleet h2,
+.drv-support h2 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -0.02em;
+}
+
+.drv-section h3,
+.drv-support h3 {
+  margin: 0 0 4px;
+  color: var(--site-heading);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.drv-benefits,
+.drv-steps,
+.drv-vehicle-list {
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drv-benefits li,
+.drv-steps li,
+.drv-vehicle-list li {
+  min-width: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.drv-benefits span,
+.drv-steps span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--site-blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.drv-benefits p,
+.drv-steps p {
+  margin: 0;
+}
+
+.drv-vehicles {
+  background: var(--site-surface);
+}
+
+.drv-vehicle-list li {
+  display: grid;
+  gap: 2px;
+}
+
+.drv-vehicle-list strong {
+  color: var(--site-heading);
+}
+
+.drv-vehicle-list span {
+  color: var(--site-body);
+}
+
+.drv-earn {
+  background: var(--site-surface);
+}
+
+.drv-fleet {
+  padding-block: 36px;
+  background: #0f172a;
+}
+
+.drv-fleet h2,
+.drv-fleet .drv-kicker {
+  color: #f8fafc;
+}
+
+.drv-fleet .drv-kicker {
+  color: #93c5fd;
+}
+
+.drv-fleet p {
+  color: #cbd5e1;
+}
+
+.drv-faq {
+  max-width: 40rem;
+}
+
+.drv-support {
+  padding-block: 28px 36px;
+  border-top: 1px solid var(--site-border);
+}
+
+.drv-support a {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.drv-support h3 {
+  margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .drv-hero {
+    padding-block: 40px 12px;
+  }
+
+  .drv-section {
+    padding-block: 36px;
+  }
+
+  .drv-benefits,
+  .drv-vehicle-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+  }
+
+  .drv-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+
+  .drv-steps li {
+    padding: 4px 0 0 12px;
+    border-top: 0;
+    border-left: 2px solid var(--site-blue);
+  }
+
+  .drv-earn__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 12px 40px;
+    align-items: start;
+  }
+
+  .drv-earn p {
+    margin-top: 4px;
+  }
+
+  .drv-support__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+    gap: 12px 32px;
+    align-items: start;
+  }
+
+  .drv-support h3 {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .drv-benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

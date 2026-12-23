@@ -5,3 +5,5 @@ __pycache__/
 venv/
 .env
 .env.*
+preview-privacy-policy.html
+previews/

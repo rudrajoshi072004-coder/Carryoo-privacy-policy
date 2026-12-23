@@ -1,7 +1,34 @@
 """Regenerate static HTML from PRIVACY_POLICY.md — Carryoo privacy policy layout."""
+import argparse
+from dataclasses import dataclass, field
+import html as html_lib
 import re
-import markdown
 from pathlib import Path
+from typing import List, Optional, Tuple
+
+import site_chrome
+
+try:
+    import markdown
+except ImportError as exc:  # pragma: no cover
+    raise SystemExit(
+        "Missing required dependency 'markdown>=3.5'. "
+        "Install requirements (e.g. pip install markdown>=3.5) before running build_index.py."
+    ) from exc
+
+
+def extract_policy_dates(md_text: str) -> Tuple[Optional[str], Optional[str]]:
+    """Extract verified Last updated and Effective dates from Markdown without inventing dates."""
+    last_updated = None
+    effective_date = None
+    m_upd = re.search(r"\*\*Last updated:\*\*\s*([^\n\r]+)", md_text)
+    if m_upd:
+        last_updated = m_upd.group(1).strip()
+    m_eff = re.search(r"\*\*Effective date:\*\*\s*([^\n\r]+)", md_text)
+    if m_eff:
+        effective_date = m_eff.group(1).strip()
+    return last_updated, effective_date
+
 
 md = Path("PRIVACY_POLICY.md").read_text(encoding="utf-8")
 body = markdown.markdown(md, extensions=["tables", "fenced_code"])
@@ -742,7 +769,7 @@ def wrap_html(body: str) -> str:
   <meta charset="UTF-8">
   <meta http-equiv="Content-Language" content="en">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Privacy Policy for Carryoo — logistics and on-demand delivery platform for customers and driver partners. Google Play compliant.">
+  <meta name="description" content="Privacy Policy for Carryoo. Explains how the logistics and delivery platform collects, uses, stores, and shares personal data.">
   <meta name="robots" content="index, follow">
   <title>Privacy Policy | Carryoo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -873,7 +900,7 @@ def wrap_html(body: str) -> str:
         <h5>Registered Office:</h5>
         <p>&copy; 2026 Carryoo / [Legal Entity Name]. [Registered Office Address, Nashik, Maharashtra, India]</p>
         <p>Email: <a href="mailto:support@nashikflow.app">support@nashikflow.app</a></p>
-        <p>Privacy policy for Google Play Store and web.</p>
+        <p>Privacy Policy for Carryoo.</p>
       </div>
     </div>
   </footer>
@@ -935,10 +962,269 @@ def wrap_html(body: str) -> str:
 
 # Post-process: wrap tables, style blockquotes as info boxes
 body = body.replace("<blockquote>", '<div class="info-box">').replace("</blockquote>", "</div>")
-body = re.sub(r"(<table>)", r'<div class="table-wrap">\1', body)
+body = re.sub(r"(<table>)", r'<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">\1', body)
 body = re.sub(r"(</table>)", r"\1</div>", body)
 
-html = wrap_html(body)
-Path("index.html").write_text(html, encoding="utf-8")
-Path("privacy-policy.html").write_text(html, encoding="utf-8")
-print(f"Wrote index.html and privacy-policy.html ({len(html)} bytes each)")
+
+PRIVACY_POLICY_DESCRIPTION = (
+    "Privacy Policy for Carryoo. Explains how the logistics and delivery platform "
+    "collects, uses, stores, and shares personal data."
+)
+
+
+@dataclass
+class LegalPageConfig:
+    title: str
+    description: str
+    source_md: Path
+    output_paths: List[Path]
+    active_nav: str = "privacy-policy"
+    lang: str = "en"
+    robots: str = "index, follow"
+    canonical_url: Optional[str] = None
+    breadcrumbs: List[Tuple[str, Optional[str]]] = field(default_factory=list)
+    root_prefix: str = ""
+
+
+def extract_toc_headings(article_html: str) -> List[Tuple[str, str]]:
+    """Extract all H2 headings and preserve existing section IDs (using #account-deletion for Section 2)."""
+    headings: List[Tuple[str, str]] = []
+    for m in re.finditer(r'<h2\s+id="([^"]+)"[^>]*>(.*?)</h2>', article_html, flags=re.DOTALL):
+        hid = m.group(1)
+        label = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        target_id = "account-deletion" if hid == "account-and-data-deletion-carryoo" else hid
+        headings.append((target_id, label))
+    return headings
+
+
+# Visible navigation labels only. Article headings, ids, and aria-label values stay the legal titles.
+TOC_SHORT_LABELS = {
+    "introduction": "1. Introduction",
+    "account-deletion": "2. Account deletion",
+    "who-this-policy-applies-to": "3. Who this applies to",
+    "personal-data-we-collect": "4. Data we collect",
+    "how-we-use-your-personal-data": "5. How we use data",
+    "location-data--specific-notice": "6. Location data",
+    "how-we-share-personal-data": "7. How we share data",
+    "international-data-transfers": "8. International transfers",
+    "data-retention": "9. Data retention",
+    "security-measures": "10. Security",
+    "your-rights-and-choices": "11. Your rights",
+    "grievance-officer-and-contact": "12. Grievance officer",
+    "cookies-and-similar-technologies-web": "13. Cookies",
+    "childrens-privacy": "14. Children’s privacy",
+    "third-party-links-and-sdks": "15. Third parties",
+    "changes-to-this-policy": "16. Policy changes",
+    "definitions": "17. Definitions",
+    "summary-table--data-uses-at-a-glance": "18. Summary table",
+}
+
+
+def render_toc_list(headings: List[Tuple[str, str]]) -> str:
+    items = []
+    for hid, label in headings:
+        short = TOC_SHORT_LABELS.get(hid, label)
+        href = html_lib.escape(f"#{hid}", quote=True)
+        aria = ""
+        if short != label:
+            aria = f' aria-label="{html_lib.escape(label, quote=True)}"'
+        items.append(
+            f'<li class="legal-toc__item"><a class="legal-toc__link" href="{href}"{aria}>{html_lib.escape(short)}</a></li>'
+        )
+    return f'<ul class="legal-toc__list">{"".join(items)}</ul>'
+
+
+def render_legal_header(active_nav: str, root_prefix: str = "") -> str:
+    return site_chrome.render_header(active_nav, root_prefix)
+
+
+def render_breadcrumbs(items: List[Tuple[str, Optional[str]]]) -> str:
+    if not items:
+        return ""
+    lis = []
+    for idx, (label, href) in enumerate(items):
+        is_last = idx == len(items) - 1
+        safe_label = html_lib.escape(label)
+        if is_last or not href:
+            cls = "legal-breadcrumbs__current" if is_last else "legal-breadcrumbs__link"
+            aria = ' aria-current="page"' if is_last else ""
+            lis.append(f'<li class="legal-breadcrumbs__item"><span class="{cls}"{aria}>{safe_label}</span></li>')
+        else:
+            lis.append(
+                f'<li class="legal-breadcrumbs__item"><a class="legal-breadcrumbs__link" href="{href}">{safe_label}</a></li>'
+            )
+    return f"""    <nav class="legal-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="legal-breadcrumbs__list">{"".join(lis)}</ol>
+    </nav>"""
+
+
+def render_legal_footer(root_prefix: str = "") -> str:
+    # Empty legal_base keeps Account Deletion and Grievance Officer as in-page anchors.
+    return site_chrome.render_footer(root_prefix, legal_base="")
+
+
+def render_legal_page(config: LegalPageConfig, article_body: str, md_source: str) -> str:
+    last_updated, effective_date = extract_policy_dates(md_source)
+    headings = extract_toc_headings(article_body)
+    toc_list_html = render_toc_list(headings)
+
+    meta_parts = []
+    if last_updated:
+        meta_parts.append(
+            f'<span class="legal-doc-meta__item"><span class="legal-doc-meta__label">Last updated:</span> {html_lib.escape(last_updated)}</span>'
+        )
+    if effective_date:
+        meta_parts.append(
+            f'<span class="legal-doc-meta__item"><span class="legal-doc-meta__label">Effective date:</span> {html_lib.escape(effective_date)}</span>'
+        )
+    meta_html = "".join(meta_parts)
+
+    canonical_html = ""
+    og_url_html = ""
+    if config.canonical_url:
+        safe_url = html_lib.escape(config.canonical_url, quote=True)
+        canonical_html = f'\n  <link rel="canonical" href="{safe_url}">'
+        og_url_html = f'\n  <meta property="og:url" content="{safe_url}">'
+
+    safe_title = html_lib.escape(config.title)
+    safe_desc = html_lib.escape(config.description, quote=True)
+    prefix = config.root_prefix
+    site_css = html_lib.escape(f"{prefix}assets/site/site.css", quote=True)
+    site_js = html_lib.escape(f"{prefix}assets/site/site.js", quote=True)
+    legal_css = html_lib.escape(f"{prefix}assets/legal/legal.css", quote=True)
+    legal_js = html_lib.escape(f"{prefix}assets/legal/legal.js", quote=True)
+    icon = site_chrome._favicon_href(prefix)
+    breadcrumbs_html = render_breadcrumbs(config.breadcrumbs)
+    header_html = render_legal_header(config.active_nav, prefix)
+    footer_html = render_legal_footer(prefix)
+
+    return f"""<!DOCTYPE html>
+<html lang="{config.lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="{config.lang}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{safe_desc}">
+  <meta name="robots" content="{html_lib.escape(config.robots, quote=True)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{safe_title} | Carryoo">
+  <meta property="og:description" content="{safe_desc}">{og_url_html}{canonical_html}
+  <title>{safe_title} | Carryoo</title>
+  <link rel="icon" type="image/png" href="{icon}">
+  <script>document.documentElement.classList.add("site-js");document.documentElement.classList.add("legal-js");</script>
+  <link rel="stylesheet" href="{site_css}">
+  <link rel="stylesheet" href="{legal_css}">
+  <script src="{site_js}" defer></script>
+  <script src="{legal_js}" defer></script>
+</head>
+<body class="legal-page site-page site-page--legal legal-integrated">
+  <a class="legal-skip-link" href="#main-content">Skip to main content</a>
+{header_html}
+
+  <main id="main-content" class="legal-main" tabindex="-1">
+{breadcrumbs_html}
+    <header class="legal-doc-header">
+      <div class="legal-doc-title-row">
+        <h1 class="legal-doc-title">{safe_title}</h1>
+        <div class="legal-doc-actions">
+          <button type="button" class="legal-print-btn" data-legal-print>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Print / Save as PDF</span>
+          </button>
+        </div>
+      </div>
+      <p class="legal-doc-desc">{html_lib.escape(config.description)}</p>
+      <div class="legal-doc-meta">{meta_html}</div>
+    </header>
+
+    <div class="legal-mobile-toc">
+      <button
+        type="button"
+        class="legal-mobile-toc__toggle"
+        data-legal-toc-toggle
+        aria-expanded="false"
+        aria-controls="legal-mobile-toc-panel"
+        aria-label="Privacy Policy sections"
+      >
+        <span>Policy sections</span>
+        <svg class="legal-mobile-toc__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="legal-mobile-toc-panel" class="legal-mobile-toc__panel" data-legal-toc-panel>
+        <nav aria-label="Mobile table of contents">
+          {toc_list_html}
+        </nav>
+      </div>
+    </div>
+
+    <div class="legal-layout">
+      <aside class="legal-sidebar" aria-label="Table of contents">
+        <p class="legal-toc__title">On this page</p>
+        <nav aria-label="Section navigation">
+          {toc_list_html}
+        </nav>
+      </aside>
+
+      <article class="legal-content" lang="{config.lang}">
+{article_body}
+      </article>
+    </div>
+  </main>
+
+{footer_html}
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build Carryoo static legal HTML.")
+    parser.add_argument(
+        "--preview",
+        action="store_true",
+        help="Write an isolated noindex preview outside this directory. Does not modify index.html or privacy-policy.html.",
+    )
+    args = parser.parse_args()
+
+    if args.preview:
+        preview_dir = Path(__file__).resolve().parent.parent / "_carryoo-previews"
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        config = LegalPageConfig(
+            title="Privacy Policy",
+            description=PRIVACY_POLICY_DESCRIPTION,
+            source_md=Path("PRIVACY_POLICY.md"),
+            output_paths=[preview_dir / "privacy-policy.html"],
+            active_nav="privacy-policy",
+            robots="noindex, nofollow",
+            breadcrumbs=[("Carryoo", None), ("Privacy Policy", None)],
+            root_prefix="../Carryoo-privacy-policy/",
+        )
+        preview_html = render_legal_page(config, body, md)
+        for out_path in config.output_paths:
+            out_path.write_text(preview_html, encoding="utf-8")
+            print(f"Wrote {out_path} ({len(preview_html)} bytes)")
+        return
+
+    prod_config = LegalPageConfig(
+        title="Privacy Policy",
+        description=PRIVACY_POLICY_DESCRIPTION,
+        source_md=Path("PRIVACY_POLICY.md"),
+        output_paths=[Path("index.html"), Path("privacy-policy.html")],
+        active_nav="privacy-policy",
+        robots="index, follow",
+        canonical_url="https://www.carryoo.in/privacy-policy",
+        breadcrumbs=[("Carryoo", None), ("Privacy Policy", None)],
+    )
+    html = render_legal_page(prod_config, body, md)
+    for out_path in prod_config.output_paths:
+        out_path.write_text(html, encoding="utf-8")
+    print(f"Wrote index.html and privacy-policy.html ({len(html)} bytes each)")
+
+
+if __name__ == "__main__":
+    main()

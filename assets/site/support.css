@@ -1,0 +1,158 @@
+/* Support page. Shared header, type, and colour live in site.css. */
+
+.sup-wrap {
+  width: min(var(--site-container), 100%);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.sup-hero {
+  padding-block: 28px 8px;
+}
+
+.sup-hero h1,
+.sup-section h2 {
+  margin: 0;
+  color: var(--site-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.sup-hero h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+
+.sup-section h2 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -0.02em;
+}
+
+.sup-lede,
+.sup-channels p,
+.sup-topics p {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  color: var(--site-body);
+}
+
+.sup-search {
+  margin-top: 20px;
+  max-width: 28rem;
+}
+
+.sup-search__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--site-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sup-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  background: var(--site-bg);
+  color: var(--site-heading);
+  font: inherit;
+  font-size: 15px;
+}
+
+.sup-section {
+  padding-block: 28px;
+}
+
+.sup-section h3 {
+  margin: 0;
+  color: var(--site-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sup-channels,
+.sup-topics__grid {
+  display: grid;
+  margin-top: 8px;
+}
+
+.sup-channels > div,
+.sup-topics__grid > div {
+  min-width: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.sup-channels a,
+.sup-topics a {
+  overflow-wrap: anywhere;
+}
+
+.sup-channels a {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sup-topics {
+  background: var(--site-surface);
+}
+
+.sup-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.sup-filters button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  background: var(--site-bg);
+  color: var(--site-heading);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sup-filters button.is-active {
+  border-color: var(--site-blue);
+  color: var(--site-blue);
+}
+
+.sup-page .site-faq {
+  max-width: 42rem;
+  margin-top: 8px;
+}
+
+.sup-empty {
+  margin: 12px 0 0;
+  color: var(--site-muted);
+}
+
+@media (min-width: 768px) {
+  .sup-hero {
+    padding-block: 40px 12px;
+  }
+
+  .sup-section {
+    padding-block: 36px;
+  }
+
+  .sup-channels,
+  .sup-topics__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 28px;
+  }
+
+  .sup-channels > div,
+  .sup-topics__grid > div {
+    padding-top: 16px;
+  }
+}

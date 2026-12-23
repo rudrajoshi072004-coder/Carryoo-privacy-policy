@@ -1,0 +1,266 @@
+/* Enterprise page. Shared header, type, and colour live in site.css. */
+
+.ent-wrap {
+  width: min(var(--site-container), 100%);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.ent-kicker {
+  margin: 0 0 8px;
+  color: var(--site-blue);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ent-hero {
+  padding-block: 28px 24px;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.ent-hero h1 {
+  margin: 0;
+  max-width: 12em;
+  color: var(--site-heading);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.ent-lede {
+  max-width: 46ch;
+  margin: 14px 0 0;
+  color: var(--site-body);
+  font-size: var(--site-text-body);
+  line-height: 1.5;
+}
+
+.ent-hero .site-actions,
+.ent-contact .site-actions {
+  margin-top: 20px;
+}
+
+.ent-hero__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--site-border);
+}
+
+.ent-hero__groups li {
+  padding: 12px 20px 0 0;
+  color: var(--site-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ent-hero__groups li + li {
+  padding-left: 20px;
+  border-left: 1px solid var(--site-border);
+}
+
+.ent-head {
+  max-width: 40rem;
+}
+
+.ent-section {
+  padding-block: 32px;
+  background: var(--site-bg);
+}
+
+.ent-section h2,
+.ent-contact h2 {
+  margin: 0;
+  color: var(--site-heading);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.ent-section h3 {
+  margin: 0 0 6px;
+  color: var(--site-heading);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ent-intro,
+.ent-uses__grid p,
+.ent-points p,
+.ent-steps p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--site-body);
+}
+
+.ent-intro {
+  margin-top: 8px;
+}
+
+.ent-uses,
+.ent-manage {
+  background: var(--site-surface);
+}
+
+.ent-vehicles,
+.ent-start,
+.ent-questions {
+  border-top: 1px solid var(--site-border);
+}
+
+.ent-uses__grid,
+.ent-points,
+.ent-steps,
+.ent-catalogue {
+  min-width: 0;
+}
+
+.ent-uses__grid {
+  display: grid;
+  gap: 0;
+  margin-top: 8px;
+}
+
+.ent-uses__grid > div,
+.ent-points > div,
+.ent-steps li,
+.ent-catalogue li {
+  min-width: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.ent-catalogue {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ent-catalogue li {
+  display: grid;
+  gap: 2px;
+}
+
+.ent-catalogue strong {
+  color: var(--site-heading);
+  font-weight: 600;
+}
+
+.ent-catalogue span,
+.ent-mail,
+.ent-contact .ent-lede {
+  overflow-wrap: anywhere;
+}
+
+.ent-points,
+.ent-steps {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ent-steps span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--site-blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ent-steps h3 {
+  margin-bottom: 4px;
+}
+
+.ent-contact {
+  padding-block: 36px;
+  background: #0f172a;
+}
+
+.ent-contact h2,
+.ent-contact .ent-mail {
+  color: #f8fafc;
+}
+
+.ent-contact .ent-lede {
+  max-width: 46ch;
+  margin-top: 12px;
+  color: #cbd5e1;
+}
+
+.ent-contact .ent-lede a {
+  color: #93c5fd;
+}
+
+.ent-contact .ent-mail {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.ent-contact .ent-mail:hover {
+  color: #ffffff;
+}
+
+.ent-faq {
+  max-width: 40rem;
+  margin-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .ent-hero {
+    padding-block: 56px 40px;
+  }
+
+  .ent-section {
+    padding-block: 40px;
+  }
+
+  .ent-uses__grid,
+  .ent-points,
+  .ent-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 28px;
+  }
+
+  .ent-uses__grid > div,
+  .ent-points > div,
+  .ent-steps li {
+    padding: 16px 0 0;
+    border-top: 0;
+  }
+
+  .ent-catalogue {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ent-catalogue li {
+    padding: 16px 16px 0 0;
+    border-top: 0;
+  }
+
+  .ent-catalogue li + li {
+    padding-left: 16px;
+    border-left: 1px solid var(--site-border);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ent-hero {
+    padding-block: 76px 52px;
+  }
+}
+
